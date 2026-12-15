@@ -83,4 +83,9 @@ export class AuthenticationRegister {
   alertRequired() {
     return alert('Required Field');
   }
+
+  showAuthenticationPanel(type: 'login') {
+    this.authenticationService._showAuthentication.set(true);
+    this.authenticationService._authenticationType.set(type);
+  }
 }
