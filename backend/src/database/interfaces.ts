@@ -49,3 +49,8 @@ export interface UserInfoRegister {
   password: string;
   email: string;
 }
+
+export interface UserInfoLogin {
+  username: string;
+  password: string;
+}

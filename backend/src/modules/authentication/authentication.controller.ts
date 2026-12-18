@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { checkSingleUser, registerUser } from "./authentication.service";
+import { findUser, registerUser, authLogin } from "./authentication.service";
 
 export async function postRegisterUserController(
   req: Request,
@@ -37,6 +37,11 @@ export async function postRegisterUserController(
         code: "INTERNAL_SERVER_ERROR",
         message: "An unexpected error occurred",
       });
+    } else {
+      res.status(500).json({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "An unexpected error occurred",
+      });
     }
   }
 }
@@ -47,24 +52,41 @@ export async function getCheckUsernameAndEmailController(
 ): Promise<void> {
   try {
     const field = Object.keys(req.query)[0];
-    const value = req.query[field];
+    const value = req.query[field]!.toString();
 
-    const result = await checkSingleUser(field, value);
+    const result = await findUser(field, value);
 
-    if (result.type === field) {
-      if (result.result === true) {
-        res.status(409).json({
-          code: field?.toString().toUpperCase() + "_ALREADY_EXISTS",
-          message: field?.toString().toUpperCase() + " already exists",
-        });
-      }
-      if (result.result === false) {
-        res.status(200).json({
-          code: field?.toString().toUpperCase() + "_AVAILABLE",
-          message: field?.toString().toUpperCase() + " available",
-        });
-      }
+    res.status(201).json({ exists: result.rows[0].exists });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+}
+
+export async function getLoginController(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  try {
+    const checkAuthLogin = await authLogin(req.body);
+
+    if (checkAuthLogin === true) {
+      res.status(201).json({
+        code: "LOGIN_SUCCES",
+        message: "Loged in",
+      });
+      return;
+    } else if (checkAuthLogin === false) {
+      res.status(409).json({
+        code: "PASSWORD_INCORRECT",
+        message: "Wrong password",
+      });
+      return;
     } else {
+      res.status(409).json({
+        code: "USERNAME_NOT_EXISTS",
+        message: "Username doesn't exists",
+      });
+      return;
     }
   } catch (error) {
     res.status(500).json(error);
