@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ConnectedOverlayScrollHandler } from 'primeng/dom';
 import { of } from 'rxjs';
 
 export interface RegisterResponseSuccess {
@@ -35,25 +36,26 @@ export class AuthenticationService {
     return response;
   }
 
-  checkFields(button: 'username' | 'email', form: FormGroup) {
-    if (!form || !button) {
+  checkAvailability(field: 'username' | 'email', value: string) {
+    if (!field || !value) {
       return of(null);
     }
 
-    const value = form.controls[button].value;
+    let httpParams = new HttpParams();
 
-    if (!value) {
-      return of(null);
-    }
+    httpParams = httpParams.set(field, value);
 
-    let httpParams = new HttpParams().set(button, value);
+    return this.http.get<{ exists: boolean }>(this.AuthenticationURL + '/checkavailability', {
+      params: httpParams,
+    });
+  }
 
-    const response = this.http.get<RegisterResponseSuccess | null>(
-      this.AuthenticationURL + '/checkavailability',
-      {
-        params: httpParams,
-      },
-    );
-    return response;
+  authLogin(form: FormGroup) {
+    const params = {
+      username: form.controls['username'].value,
+      password: form.controls['password'].value,
+    };
+
+    return this.http.post<RegisterResponseSuccess>(this.AuthenticationURL + '/login', params);
   }
 }

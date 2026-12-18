@@ -1,1 +1,35 @@
-<p>authentication-login works!</p>
+<form class="auth-form" [formGroup]="loginForm">
+  <div class="auth-field">
+    <label>Username</label>
+    <input
+      type="text"
+      placeholder="Username"
+      id="username"
+      formControlName="username"
+      autocomplete="username"
+    />
+  </div>
+  <div class="auth-field">
+    <label>Password</label>
+    <input
+      type="password"
+      placeholder="Password"
+      id="password"
+      autocomplete="current-password"
+      formControlName="password"
+    />
+  </div>
+  <button type="submit" class="auth-submit" (click)="onSubmit()">Login</button>
+  <footer>
+    <span class="auth-switch"
+      ><button (click)="forgetPassword()">Forget your password?</button></span
+    >
+
+    <br />
+
+    <span>Doesn't have an account? </span>
+    <span class="auth-switch"
+      ><button (click)="showAuthenticationPanel('register')">Create Account</button></span
+    >
+  </footer>
+</form>

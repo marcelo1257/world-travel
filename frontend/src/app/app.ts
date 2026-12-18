@@ -4,10 +4,11 @@ import { Header } from './shared/components/header/header';
 import { Footer } from './shared/components/footer/footer';
 import { Authentication } from './core/authentication/authentication';
 import { AuthenticationService } from './core/authentication/authentication.service';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, Authentication],
+  imports: [RouterOutlet, Header, Footer, Authentication, ToastModule],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
