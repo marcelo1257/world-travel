@@ -29,13 +29,13 @@ export class AuthenticationLogin {
       next: (response) => {
         this.loginForm.reset();
         this.authenticationService._showAuthentication.set(false);
+        this.authenticationService._isAuthenticated.set(true);
         this.messageService.add({
           severity: 'success',
-          summary: 'Sucessful',
+          summary: 'LOGIN',
           detail: `Wellcome to World Travel, ${username}!`,
           life: 3000,
         });
-        console.log('RESULT: ', response.message);
       },
       error: (error) => {
         this.messageService.add({

@@ -16,15 +16,21 @@
     </nav>
 
     <div class="entrar-registar">
+      @if (!authenticated()) {
+        <button
+          class="btn-login"
+          (click)="showAuthenticationPanel('login')"
+          (click)="$event.stopPropagation()"
+        >
+          Login
+        </button>
+      } @else if (authenticated()) {
+        <button class="btn-login" (click)="$event.stopPropagation()" (click)="logout()">
+          Logout
+        </button>
+      }
       <button
-        class="btn-entrar"
-        (click)="showAuthenticationPanel('login')"
-        (click)="$event.stopPropagation()"
-      >
-        Login
-      </button>
-      <button
-        class="btn-registar"
+        class="btn-register"
         (click)="showAuthenticationPanel('register')"
         (click)="$event.stopPropagation()"
       >

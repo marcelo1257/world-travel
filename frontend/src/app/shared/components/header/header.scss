@@ -92,7 +92,7 @@
     transition: all 0.2s ease;
   }
 
-  .btn-entrar {
+  .btn-login {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.7);
     color: white;
@@ -102,7 +102,17 @@
     }
   }
 
-  .btn-registar {
+  .btn-logout {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: white;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .btn-register {
     background: white;
     border: 1px solid white;
     color: var(--color-primary-dark);

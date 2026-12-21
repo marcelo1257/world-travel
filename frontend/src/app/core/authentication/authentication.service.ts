@@ -1,10 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ConnectedOverlayScrollHandler } from 'primeng/dom';
-import { of } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 
-export interface RegisterResponseSuccess {
+export interface authenticationResponseSuccess {
   code: string;
   message: string;
 }
@@ -29,7 +28,7 @@ export class AuthenticationService {
       email: form.controls['email'].value,
     };
 
-    const response = this.http.post<RegisterResponseSuccess>(
+    const response = this.http.post<authenticationResponseSuccess>(
       this.AuthenticationURL + '/register',
       params,
     );
@@ -56,6 +55,35 @@ export class AuthenticationService {
       password: form.controls['password'].value,
     };
 
-    return this.http.post<RegisterResponseSuccess>(this.AuthenticationURL + '/login', params);
+    return this.http.post<authenticationResponseSuccess>(
+      this.AuthenticationURL + '/login',
+      params,
+      {
+        withCredentials: true,
+      },
+    );
+  }
+
+  _isAuthenticated = signal(false);
+  isAuthenticated = this._isAuthenticated.asReadonly();
+
+  checkAuthentication() {
+    return this.http
+      .get(this.AuthenticationURL + '/me', {
+        withCredentials: true,
+      })
+      .pipe(
+        tap(() => {
+          this._isAuthenticated.set(true);
+        }),
+        catchError(() => {
+          this._isAuthenticated.set(false);
+          return of(null);
+        }),
+      );
+  }
+
+  logoutService() {
+    return this.http.delete(this.AuthenticationURL + '/logout', { withCredentials: true });
   }
 }
