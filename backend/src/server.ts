@@ -9,6 +9,18 @@ import authenticationRoutes from "./modules/authentication/authentication.routes
 // import routesRoutes from "./modules/routes/routes.routes";
 // import perfilRoutes from "./modules/perfil/perfil.routes";
 
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import pool from "./config/database";
+
+const PgSession = connectPgSimple(session);
+
+const sessionStore = new PgSession({
+  pool,
+  createTableIfMissing: true,
+  pruneSessionInterval: 60 * 60,
+});
+
 const app = express();
 
 const PORT = 3000;
@@ -18,6 +30,23 @@ app.use(express.json());
 app.use(
   cors({
     origin: "http://localhost:4200",
+    credentials: true,
+  }),
+);
+
+app.use(
+  session({
+    store: sessionStore,
+    secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      maxAge: 30 * 60 * 1000,
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+    },
   }),
 );
 

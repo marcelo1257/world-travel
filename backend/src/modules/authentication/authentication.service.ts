@@ -36,14 +36,14 @@ export async function findUser(field: string, value: string) {
 }
 
 export async function authLogin(loginInfo: UserInfoLogin) {
-  const searchUserInfo = `SELECT password
+  const searchUserInfo = `SELECT id, password
         FROM users
         WHERE username = $1`;
 
   const hashResult = await pool.query(searchUserInfo, [loginInfo.username]);
 
   if (hashResult.rows.length === 0) {
-    return;
+    return { auth: false };
   }
 
   const passwordConfirmed = await bcrypt.compare(
@@ -52,8 +52,8 @@ export async function authLogin(loginInfo: UserInfoLogin) {
   );
 
   if (passwordConfirmed === true) {
-    return true;
+    return { user: hashResult.rows[0].id, auth: true };
   } else {
-    return false;
+    return { auth: false };
   }
 }
