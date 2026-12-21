@@ -12,7 +12,9 @@
       <a routerLink="/countries" routerLinkActive="actual">Countries</a>
       <a routerLink="/routes" routerLinkActive="actual">Routes</a>
       <a routerLink="/activities" routerLinkActive="actual">Activities</a>
-      <a routerLink="/profile" routerLinkActive="actual">Profile</a>
+      @if (authenticated()) {
+        <a routerLink="/profile" routerLinkActive="actual">Profile</a>
+      }
     </nav>
 
     <div class="entrar-registar">
