@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthenticationService } from '../../../core/authentication/authentication.service';
 import { MessageService } from 'primeng/api';
 
@@ -12,6 +12,7 @@ import { MessageService } from 'primeng/api';
 export class Header {
   private authenticationService = inject(AuthenticationService);
   private messageService = inject(MessageService);
+  private router = inject(Router);
 
   authenticated = this.authenticationService.isAuthenticated;
 
@@ -19,6 +20,7 @@ export class Header {
     this.authenticationService.logoutService().subscribe({
       next: () => {
         this.authenticationService._isAuthenticated.set(false);
+        this.router.navigate(['/']);
         this.messageService.add({
           severity: 'success',
           summary: 'LOGOUT',
