@@ -23,19 +23,17 @@ export class AuthenticationLogin {
   });
 
   onSubmit() {
-    const username = this.loginForm.value.username;
-
     this.authenticationService.authLogin(this.loginForm).subscribe({
       next: (response) => {
-        this.loginForm.reset();
-        this.authenticationService._showAuthentication.set(false);
-        this.authenticationService._isAuthenticated.set(true);
         this.messageService.add({
           severity: 'success',
           summary: 'LOGIN',
-          detail: `Wellcome to World Travel, ${username}!`,
+          detail: `Wellcome to World Travel, ${this.loginForm.value.username}!`,
           life: 3000,
         });
+        this.loginForm.reset();
+        this.authenticationService._showAuthentication.set(false);
+        this.authenticationService._isAuthenticated.set(true);
       },
       error: (error) => {
         this.messageService.add({

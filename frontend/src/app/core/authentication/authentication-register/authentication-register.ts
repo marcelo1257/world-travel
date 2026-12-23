@@ -40,17 +40,33 @@ export class AuthenticationRegister {
     }
     this.authenticationService.registerUser(this.registerForm).subscribe({
       next: (response) => {
-        const username = this.registerForm.controls.username.value;
-
         this.messageService.add({
           severity: 'success',
-          summary: 'Sucessfull',
-          detail: `Wellcome to World Travel, ${username}!`,
+          summary: 'REGISTER',
+          detail: `Register sucessful, ${this.registerForm.value.username}!`,
           life: 3000,
         });
-
-        this.registerForm.reset();
-        this.authenticationService._showAuthentication.set(false);
+        this.authenticationService.authLogin(this.registerForm).subscribe({
+          next: (response) => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'LOGIN',
+              detail: `Wellcome to World Travel, ${this.registerForm.value.username}!`,
+              life: 3000,
+            });
+            this.registerForm.reset();
+            this.authenticationService._showAuthentication.set(false);
+            this.authenticationService._isAuthenticated.set(true);
+          },
+          error: (error) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: error.error.message,
+              life: 3000,
+            });
+          },
+        });
       },
       error: (error) => {
         this.messageService.add({
