@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { catchError, of, tap } from 'rxjs';
+import { Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 
 export interface authenticationResponseSuccess {
   code: string;
@@ -14,6 +15,7 @@ export interface authenticationResponseSuccess {
 export class AuthenticationService {
   private http = inject(HttpClient);
   private AuthenticationURL = 'http://localhost:3000/auth'; //Post to Register || Get to check
+  private router = inject(Router);
 
   _showAuthentication = signal<boolean>(false);
   showAuthentication = this._showAuthentication.asReadonly();
@@ -73,12 +75,13 @@ export class AuthenticationService {
         withCredentials: true,
       })
       .pipe(
-        tap(() => {
+        map(() => {
           this._isAuthenticated.set(true);
+          return true;
         }),
         catchError(() => {
           this._isAuthenticated.set(false);
-          return of(null);
+          return of(false);
         }),
       );
   }
