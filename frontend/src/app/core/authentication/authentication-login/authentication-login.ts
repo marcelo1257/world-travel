@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 import { MessageService } from 'primeng/api';
+import { UserInfoService } from '../../user-info/user-info.service';
 
 @Component({
   selector: 'app-authentication-login',
@@ -12,6 +13,7 @@ import { MessageService } from 'primeng/api';
 export class AuthenticationLogin {
   private authenticationService = inject(AuthenticationService);
   private messageService = inject(MessageService);
+  private usersService = inject(UserInfoService);
 
   loginForm = new FormGroup({
     username: new FormControl('', [Validators.required, Validators.minLength(6)]),
@@ -34,6 +36,7 @@ export class AuthenticationLogin {
         this.loginForm.reset();
         this.authenticationService._showAuthentication.set(false);
         this.authenticationService._isAuthenticated.set(true);
+        this.usersService.getUserInfo().subscribe();
       },
       error: (error) => {
         this.messageService.add({

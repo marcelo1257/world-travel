@@ -23,18 +23,6 @@ export async function registerUser(userInfo: UserInfoRegister) {
   }
 }
 
-export async function findUser(field: string, value: string) {
-  const queryStart = `SELECT EXISTS(
-        SELECT 1
-        FROM users
-        WHERE
-        `;
-  const queryEnd = `= $1
-        ) AS exists`;
-
-  return await pool.query(queryStart + " " + field + " " + queryEnd, [value]);
-}
-
 export async function authLogin(loginInfo: UserInfoLogin) {
   const searchUserInfo = `SELECT id, password
         FROM users
