@@ -1,6 +1,8 @@
-import { Request, Response } from "express";
-import { findUser, registerUser, authLogin } from "./authentication.service";
+import { NextFunction, Request, Response } from "express";
+import { registerUser, authLogin } from "./authentication.service";
+
 import session from "express-session";
+import { findUser } from "../users/users.service";
 
 export async function postRegisterUserController(
   req: Request,
@@ -21,7 +23,6 @@ export async function postRegisterUserController(
         res.status(409).json({
           code: "USERNAME_ALREADY_EXISTS",
           message: "Username already exists",
-          detail: error.detail,
         });
         return;
       }
@@ -29,7 +30,6 @@ export async function postRegisterUserController(
         res.status(409).json({
           code: "EMAIL_ALREADY_EXISTS",
           message: "Email already exists",
-          detail: error.detail,
         });
         return;
       }
@@ -57,7 +57,11 @@ export async function getCheckUsernameAndEmailController(
 
     const result = await findUser(field, value);
 
-    res.status(201).json({ exists: result.rows[0].exists });
+    if (result.rowCount !== 0) {
+      res.status(201).json({ exists: true });
+      return;
+    }
+    res.status(201).json({ exists: false });
   } catch (error) {
     res.status(500).json(error);
   }
@@ -113,28 +117,29 @@ export async function getLoginController(
   }
 }
 
+export async function isSessionValidController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  if (!req.session.userId) {
+    res.status(401).json({
+      code: "UNAUTHENTICATED",
+      message: "User not authenticated",
+    });
+    return;
+  }
+  next();
+}
+
 export async function isAuthenticatedController(
   req: Request,
   res: Response,
 ): Promise<void> {
-  try {
-    if (!req.session.userId) {
-      res.status(401).json({
-        code: "UNAUTHENTICATED",
-        message: "User not logged in",
-      });
-      return;
-    }
-    res.status(200).json({
-      code: "AUTHENTICATED",
-      message: "User authenticated",
-    });
-  } catch (error) {
-    res.status(500).json({
-      code: "INTERNAL_SERVER_ERROR",
-      message: "An unexpected error occurred",
-    });
-  }
+  res.status(200).json({
+    code: "AUTHENTICATED",
+    message: "User authenticated",
+  });
 }
 
 export async function logoutController(

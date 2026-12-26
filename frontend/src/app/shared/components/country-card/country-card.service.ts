@@ -37,7 +37,6 @@ export class CountryCardService {
       },
       error: (error) => {
         this._backgroundsLoadingStatus.set('error');
-        console.log(error);
       },
     });
   }

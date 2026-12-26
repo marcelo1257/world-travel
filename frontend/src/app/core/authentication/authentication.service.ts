@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, map, of, tap } from 'rxjs';
 
 export interface authenticationResponseSuccess {
   code: string;
@@ -69,6 +69,9 @@ export class AuthenticationService {
   _isAuthenticated = signal(false);
   isAuthenticated = this._isAuthenticated.asReadonly();
 
+  _isAuthenticatedRefresh = signal(false);
+  isAuthenticatedRefresh = this._isAuthenticatedRefresh.asReadonly();
+
   checkAuthentication() {
     return this.http
       .get(this.AuthenticationURL + '/me', {
@@ -79,9 +82,12 @@ export class AuthenticationService {
           this._isAuthenticated.set(true);
           return true;
         }),
-        catchError(() => {
+        catchError((error) => {
           this._isAuthenticated.set(false);
           return of(false);
+        }),
+        tap(() => {
+          this._isAuthenticatedRefresh.set(true);
         }),
       );
   }

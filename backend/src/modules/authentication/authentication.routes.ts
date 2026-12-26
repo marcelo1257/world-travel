@@ -5,6 +5,7 @@ import {
   getLoginController,
   isAuthenticatedController,
   logoutController,
+  isSessionValidController,
 } from "./authentication.controller";
 
 const router = Router();
@@ -12,7 +13,7 @@ const router = Router();
 router.post("/register", postRegisterUserController);
 router.get("/checkavailability", getCheckUsernameAndEmailController);
 router.post("/login", getLoginController);
-router.get("/me", isAuthenticatedController);
+router.get("/me", isSessionValidController, isAuthenticatedController);
 router.delete("/logout", logoutController);
 
 export default router;

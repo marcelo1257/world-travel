@@ -5,8 +5,9 @@ import { Footer } from './shared/components/footer/footer';
 import { Authentication } from './core/authentication/authentication';
 import { AuthenticationService } from './core/authentication/authentication.service';
 import { ToastModule } from 'primeng/toast';
-import { filter, switchMap } from 'rxjs';
+import { filter, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UserInfoService } from './core/user-info/user-info.service';
 
 @Component({
   selector: 'app-root',
@@ -20,16 +21,20 @@ export class App implements OnInit {
   backgroundNumber = Math.floor(Math.random() * 6) + 1;
 
   private authenticationService = inject(AuthenticationService);
+  private usersService = inject(UserInfoService);
   showAuthentication = this.authenticationService.showAuthentication;
 
   private router = inject(Router);
 
   ngOnInit() {
-    this.authenticationService.checkAuthentication().subscribe();
-  }
-
-  closeAuthentication() {
-    this.authenticationService._showAuthentication.set(false);
+    this.authenticationService.checkAuthentication().subscribe({
+      next: (authenticated) => {
+        if (authenticated) {
+          this.usersService.getUserInfo().subscribe();
+        }
+      },
+      error: (error) => console.log('Error: ', error),
+    });
   }
 
   constructor() {

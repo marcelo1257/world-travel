@@ -12,9 +12,6 @@
       <a routerLink="/countries" routerLinkActive="actual">Countries</a>
       <a routerLink="/routes" routerLinkActive="actual">Routes</a>
       <a routerLink="/activities" routerLinkActive="actual">Activities</a>
-      @if (authenticated()) {
-        <a routerLink="/profile" routerLinkActive="actual">Profile</a>
-      }
     </nav>
 
     <div class="entrar-registar">
@@ -26,18 +23,38 @@
         >
           Login
         </button>
-      } @else if (authenticated()) {
-        <button class="btn-login" (click)="$event.stopPropagation()" (click)="logout()">
-          Logout
+        <button
+          class="btn-register"
+          (click)="showAuthenticationPanel('register')"
+          (click)="$event.stopPropagation()"
+        >
+          Register
         </button>
+      } @else if (authenticated()) {
+        <div class="profile-dropdown">
+          <button
+            class="profile-trigger"
+            (click)="toggleProfileMenu()"
+            [attr.aria-expanded]="showProfileMenu()"
+          >
+            @if (userInfo()?.avatar_url) {
+              <img src="" alt="Avatar" />
+            }
+            <span>{{ userInfo()?.username }}</span>
+            @if (showProfileMenu() === true) {
+              <i class="pi pi-chevron-up"></i>
+            } @else {
+              <i class="pi pi-chevron-down"></i>
+            }
+          </button>
+        </div>
+        @if (showProfileMenu()) {
+          <div class="dropdown-menu">
+            <a routerLink="/profile" (click)="toggleProfileMenu()">My Profile</a>
+            <button (click)="logout()" (click)="toggleProfileMenu()">Logout</button>
+          </div>
+        }
       }
-      <button
-        class="btn-register"
-        (click)="showAuthenticationPanel('register')"
-        (click)="$event.stopPropagation()"
-      >
-        Register
-      </button>
     </div>
   </div>
 </header>

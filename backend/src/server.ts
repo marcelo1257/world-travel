@@ -5,6 +5,7 @@ import { runDatabase } from "./database/init";
 import countriesRoutes from "./modules/countries/countries.routes";
 import countryCardRoutes from "./modules/country-card/country-card.routes";
 import authenticationRoutes from "./modules/authentication/authentication.routes";
+import usersRoutes from "./modules/users/users.routes";
 // import activitiesRoutes from "./modules/activities/activities.routes";
 // import routesRoutes from "./modules/routes/routes.routes";
 // import perfilRoutes from "./modules/perfil/perfil.routes";
@@ -55,6 +56,8 @@ app.use("/auth", authenticationRoutes);
 app.use("/api/countries", countriesRoutes);
 
 app.use("/api/countrycard", countryCardRoutes);
+
+app.use("/users", usersRoutes);
 
 // app.use("/api/activities", activitiesRoutes);
 
