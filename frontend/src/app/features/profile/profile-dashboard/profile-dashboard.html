@@ -1,0 +1,40 @@
+<div class="profile-dashboard">
+  <div class="profile-card">
+    <div class="profile-header">
+      <div class="avatar-container">
+        <img [src]="userInfo?.avatar_url" alt="Avatar" class="profile-avatar" />
+      </div>
+
+      <h2>{{ userInfo?.username }}</h2>
+      <p class="profile-subtitle">World Travel member</p>
+    </div>
+
+    <div class="profile-information">
+      <div class="info-item">
+        <span class="info-label">Email address</span>
+        <span class="info-value">{{ userInfo?.email }}</span>
+      </div>
+    </div>
+
+    <form class="profile-bio-form" [formGroup]="bioForm" (ngSubmit)="bioUpdater()">
+      <div class="section-heading">
+        <h3>About me</h3>
+        <span>Tell us about yourself</span>
+      </div>
+
+      <textarea
+        id="bio-textarea"
+        formControlName="bio"
+        rows="5"
+        maxlength="250"
+        placeholder="Write something about yourself..."
+      ></textarea>
+
+      <div class="bio-footer">
+        <span>{{ bioForm.get('bio')?.value?.length ?? 0 }}/250</span>
+
+        <button type="submit" [disabled]="bioForm.invalid || bioForm.pristine">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -3,11 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { catchError, map, of, tap } from 'rxjs';
-
-export interface authenticationResponseSuccess {
-  code: string;
-  message: string;
-}
+import { backendResponse } from '../../shared/tools/interfaces/response-interface';
 
 @Injectable({
   providedIn: 'root',
@@ -30,10 +26,7 @@ export class AuthenticationService {
       email: form.controls['email'].value,
     };
 
-    const response = this.http.post<authenticationResponseSuccess>(
-      this.AuthenticationURL + '/register',
-      params,
-    );
+    const response = this.http.post<backendResponse>(this.AuthenticationURL + '/register', params);
     return response;
   }
 
@@ -57,13 +50,9 @@ export class AuthenticationService {
       password: form.controls['password'].value,
     };
 
-    return this.http.post<authenticationResponseSuccess>(
-      this.AuthenticationURL + '/login',
-      params,
-      {
-        withCredentials: true,
-      },
-    );
+    return this.http.post<backendResponse>(this.AuthenticationURL + '/login', params, {
+      withCredentials: true,
+    });
   }
 
   _isAuthenticated = signal(false);

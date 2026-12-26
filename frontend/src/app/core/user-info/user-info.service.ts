@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { UsersInfo } from './users.interface';
 import { Observable, tap } from 'rxjs';
+import { backendResponse } from '../../shared/tools/interfaces/response-interface';
 
 @Injectable({
   providedIn: 'root',
@@ -23,5 +24,15 @@ export class UserInfoService {
           this._userInfo.set(user);
         }),
       );
+  }
+
+  postUserBioUpdate(text: string | null | undefined) {
+    const params = {
+      bio: text ? text : '',
+    };
+    const result = this.http.post<backendResponse>(this.usersInfoUrl + '/bioupdate', params, {
+      withCredentials: true,
+    });
+    return result;
   }
 }

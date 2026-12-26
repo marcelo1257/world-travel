@@ -57,7 +57,7 @@ async function initializeDatabase(): Promise<void> {
     password VARCHAR(150) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     avatar_url TEXT,
-    bio TEXT
+    bio VARCHAR(250)
     );
     `);
   console.log("Database initialized successfully.");
