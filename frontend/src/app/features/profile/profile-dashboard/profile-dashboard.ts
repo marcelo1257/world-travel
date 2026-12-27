@@ -29,7 +29,7 @@ export class ProfileDashboard {
       });
       return;
     }
-    this.UsersService.postUserBioUpdate(this.bioForm.value.bio).subscribe({
+    this.UsersService.patchUserBioUpdate(this.bioForm.value.bio).subscribe({
       next: (response) => {
         this.messageService.add({
           severity: 'success',

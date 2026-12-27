@@ -5,7 +5,7 @@ import { Footer } from './shared/components/footer/footer';
 import { Authentication } from './core/authentication/authentication';
 import { AuthenticationService } from './core/authentication/authentication.service';
 import { ToastModule } from 'primeng/toast';
-import { filter, switchMap, tap } from 'rxjs';
+import { filter, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserInfoService } from './core/user-info/user-info.service';
 

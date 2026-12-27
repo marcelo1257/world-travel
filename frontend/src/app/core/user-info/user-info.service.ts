@@ -26,11 +26,11 @@ export class UserInfoService {
       );
   }
 
-  postUserBioUpdate(text: string | null | undefined) {
+  patchUserBioUpdate(text: string | null | undefined) {
     const params = {
       bio: text ? text : '',
     };
-    const result = this.http.post<backendResponse>(this.usersInfoUrl + '/bioupdate', params, {
+    const result = this.http.patch<backendResponse>(this.usersInfoUrl + '/bioupdate', params, {
       withCredentials: true,
     });
     return result;

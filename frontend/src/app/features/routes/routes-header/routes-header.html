@@ -1,0 +1,42 @@
+<section class="routes-hero">
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">WORLD TRAVEL / EXPLORE</span>
+
+    <h1>
+      Find your next
+      <span>adventure.</span>
+    </h1>
+
+    <p>Discover amazing routes created by travellers and find inspiration for your next journey.</p>
+
+    <div class="hero-actions">
+      <div class="search-container">
+        <i class="pi pi-search"></i>
+
+        <input
+          type="text"
+          placeholder="Search destinations, routes..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="searchRoutes()"
+        />
+
+        <button type="button" class="search-button" (click)="searchRoutes()">Search</button>
+      </div>
+
+      @if (isAuthenticated()) {
+        <button type="button" class="create-route-button" routerLink="/routes/create">
+          <i class="pi pi-plus"></i>
+          Create Route
+        </button>
+      }
+    </div>
+
+    <div class="hero-footer">
+      <span><i class="pi pi-globe"></i> Explore the world</span>
+      <span><i class="pi pi-compass"></i> Discover new places</span>
+      <span><i class="pi pi-users"></i> Travel together</span>
+    </div>
+  </div>
+</section>

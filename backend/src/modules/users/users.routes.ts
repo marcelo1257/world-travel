@@ -8,6 +8,6 @@ import { isSessionValidController } from "../authentication/authentication.contr
 const router = Router();
 
 router.get("/info", isSessionValidController, usersInfoController);
-router.post("/bioupdate", isSessionValidController, usersBioUpdateController);
+router.patch("/bioupdate", isSessionValidController, usersBioUpdateController);
 
 export default router;

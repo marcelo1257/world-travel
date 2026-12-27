@@ -15,6 +15,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/routes/routes').then((m) => m.Routes),
   },
   {
+    path: 'routes/create',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/routes/routes-create/routes-create').then((m) => m.RoutesCreate),
+  },
+  {
     path: 'activities',
     loadComponent: () => import('./features/activities/activities').then((m) => m.Activities),
   },
