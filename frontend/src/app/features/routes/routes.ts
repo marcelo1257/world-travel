@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { RoutesHeader } from './routes-header/routes-header';
 
 @Component({
   selector: 'app-routes',
-  imports: [],
+  imports: [RoutesHeader],
   templateUrl: './routes.html',
   styleUrl: './routes.scss',
 })

@@ -3,8 +3,6 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthenticationService } from '../../../core/authentication/authentication.service';
 import { MessageService } from 'primeng/api';
 import { UserInfoService } from '../../../core/user-info/user-info.service';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-header',
