@@ -1,1 +1,98 @@
-<p>routes-create works!</p>
+<div class="create-route-container">
+  <header class="create-route-header">
+    <div class="header-content">
+      <span class="eyebrow">WORLD TRAVEL / CREATE</span>
+      <h1>Create your route</h1>
+      <p>Build your journey and share your experiences with the world.</p>
+    </div>
+  </header>
+
+  <!-- Steps navigation -->
+  <nav class="steps-navigation">
+    <div class="step" [class.active]="step() === 1" [class.completed]="step() > 1">
+      <span class="step-number">1</span>
+      <div class="step-info">
+        <span class="step-title">General</span>
+        <span class="step-description">Basic information</span>
+      </div>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step" [class.active]="step() === 2" [class.completed]="step() > 2">
+      <span class="step-number">2</span>
+      <div class="step-info">
+        <span class="step-title">Countries</span>
+        <span class="step-description">Select destinations</span>
+      </div>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step" [class.active]="step() === 3" [class.completed]="step() > 3">
+      <span class="step-number">3</span>
+      <div class="step-info">
+        <span class="step-title">Cities</span>
+        <span class="step-description">Explore cities</span>
+      </div>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step" [class.active]="step() === 4" [class.completed]="step() > 4">
+      <span class="step-number">4</span>
+      <div class="step-info">
+        <span class="step-title">Activities</span>
+        <span class="step-description">Add experiences</span>
+      </div>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step" [class.active]="step() === 5">
+      <span class="step-number">5</span>
+      <div class="step-info">
+        <span class="step-title">Confirmation</span>
+        <span class="step-description">Confirm your Route</span>
+      </div>
+    </div>
+  </nav>
+
+  @switch (step()) {
+    @case (1) {
+      <app-routes-create-main [routeMainInfo]="routeMainInfo" />
+    }
+    @case (2) {
+      <app-routes-create-countries />
+    }
+    @case (3) {
+      <app-routes-create-cities />
+    }
+    @case (4) {
+      <app-routes-create-activities />
+    }
+    @case (5) {
+      <app-routes-create-saving />
+    }
+  }
+  <!-- Navigation buttons -->
+  <footer class="step-actions">
+    <button
+      type="button"
+      class="previous-button"
+      (click)="previousStep()"
+      [disabled]="step() === 1"
+    >
+      Previous
+    </button>
+
+    <button type="button" class="save-button" (click)="saveRoute()" [disabled]="step() != 5">
+      Save Route
+    </button>
+
+    <button type="button" class="next-button" (click)="nextStep()" [disabled]="step() === 5">
+      Next step
+      <i class="pi pi-arrow-right"></i>
+    </button>
+  </footer>
+</div>

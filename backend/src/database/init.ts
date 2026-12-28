@@ -24,40 +24,151 @@ export async function runDatabase(): Promise<void> {
 
 async function initializeDatabase(): Promise<void> {
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      create_at TIMESTAMP,
+      username VARCHAR(50) UNIQUE,
+      password VARCHAR(150) NOT NULL,
+      email VARCHAR(150) UNIQUE NOT NULL,
+      avatar_url TEXT,
+      bio VARCHAR(250)
+    );
+    
     CREATE TABLE IF NOT EXISTS countries (
         id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         name VARCHAR(150) NOT NULL,
-        alpha3code CHAR(3) NOT NULL UNIQUE,
         alpha2code TEXT NOT NULL,
-        region VARCHAR(50) NOT NULL,
+        continent VARCHAR(50) NOT NULL,
         capital VARCHAR(150),
-        likes INTEGER NOT NULL DEFAULT 0
+        lat DOUBLE PRECISION,
+        lon DOUBLE PRECISION
+    );
+
+    CREATE TABLE IF NOT EXISTS countries_likes (
+        id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        country_id INTEGER NOT NULL REFERENCES countries(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+        CONSTRAINT unique_country_user UNIQUE (country_id, user_id)
     );
 
     CREATE TABLE IF NOT EXISTS countries_images (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-      country_id INTEGER NOT NULL,
+      country_id INTEGER NOT NULL REFERENCES countries(id) ON DELETE CASCADE,
       image_id INTEGER UNIQUE NOT NULL ,
       image_url TEXT NOT NULL,
       image_description TEXT,
       image_license TEXT,
       image_license_url TEXT,
-      image_author TEXT,
+      image_author TEXT
+    );
 
-        CONSTRAINT fk_country_images_country
-          FOREIGN KEY (country_id)
-          REFERENCES countries(id)
-          ON DELETE CASCADE
-      );
+    CREATE TABLE IF NOT EXISTS cities (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      country_id INTEGER NOT NULL REFERENCES countries(id) ON DELETE CASCADE,
+      name VARCHAR(150) NOT NULL,
+      lat DOUBLE PRECISION,
+      lon DOUBLE PRECISION,
 
-    CREATE TABLE IF NOT EXISTS users (
-    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    create_at TIMESTAMP,
-    username VARCHAR(50) UNIQUE,
-    password VARCHAR(150) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    avatar_url TEXT,
-    bio VARCHAR(250)
+      CONSTRAINT unique_city UNIQUE (country_id, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS cities_likes (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      cities_id INTEGER NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+      CONSTRAINT unique_cities_user UNIQUE (cities_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title VARCHAR(50) UNIQUE,
+      number_days INTEGER NOT NULL,
+      tips VARCHAR(250),
+      description VARCHAR(250),
+      creator_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      create_at TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_likes (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_id INTEGER NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+      CONSTRAINT unique_routes_user UNIQUE (routes_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_countries (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_id INTEGER NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
+      country_id INTEGER NOT NULL REFERENCES countries(id) ON DELETE CASCADE,
+      display_order INTEGER NOT NULL,
+      description VARCHAR(250),
+      tips VARCHAR(250)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_countries_days (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_countries_id INTEGER NOT NULL REFERENCES routes_countries(id) ON DELETE CASCADE,
+      day_number INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_cities (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_countries_id INTEGER NOT NULL REFERENCES routes_countries(id) ON DELETE CASCADE,
+      cities_id INTEGER NOT NULL REFERENCES cities(id),
+      display_order INTEGER NOT NULL,
+      description VARCHAR(250),
+      tips VARCHAR(250),
+
+      CONSTRAINT unique_route_cities_order UNIQUE (routes_countries_id, cities_id, display_order)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_cities_days (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_cities_id INTEGER NOT NULL REFERENCES routes_cities(id) ON DELETE CASCADE,
+      day_number INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS activities (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      cities_id INTEGER NOT NULL REFERENCES cities(id),
+      title VARCHAR(50) NOT NULL,
+      lat DOUBLE PRECISION,
+      lon DOUBLE PRECISION,
+
+      CONSTRAINT unique_cities_activitie UNIQUE (cities_id, title)
+    );
+
+    CREATE TABLE IF NOT EXISTS activities_likes (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      activities_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+      CONSTRAINT unique_activities_user UNIQUE (activities_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_activities (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      route_city_id INTEGER NOT NULL REFERENCES routes_cities(id) ON DELETE CASCADE,
+      activity_id INTEGER REFERENCES activities(id) ON DELETE SET NULL,
+      price NUMERIC(10, 2),
+      start_time TIME,
+      end_time TIME,
+      display_order INTEGER NOT NULL,
+      description TEXT,
+      tips TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+      CONSTRAINT check_activity_price CHECK (price >= 0),
+      CONSTRAINT check_activity_order CHECK (display_order > 0)
+    );
+
+    CREATE TABLE IF NOT EXISTS routes_activities_days (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      routes_activities_id INTEGER NOT NULL REFERENCES routes_activities(id) ON DELETE CASCADE,
+      day_number INTEGER NOT NULL
     );
     `);
   console.log("Database initialized successfully.");
@@ -94,53 +205,42 @@ async function importCountries(): Promise<void> {
     const countries: CountryAPI[] = await response.json();
 
     const values = countries.flatMap((country) => [
-      country.name,
-      country.alpha3Code,
-      country.alpha2Code.toLowerCase(),
-      country.region,
-      country.capital,
+      country.iso2,
+      country.CapitalLabel,
+      country.continent,
+      country.country,
+      country.lat,
+      country.lon,
     ]);
 
     const placeholders = countries
       .map((_, index) => {
-        const position = index * 5;
+        const position = index * 6;
 
         return `(
           $${position + 1},
           $${position + 2},
           $${position + 3},
           $${position + 4},
-          $${position + 5}
+          $${position + 5},
+          $${position + 6}
         )`;
       })
       .join(",");
 
     const query = `
       INSERT INTO countries (
-      name,
-      alpha3code,
       alpha2code,
-      region,
-      capital
+      capital,
+      continent,
+      name,
+      lat,
+      lon
       ) VALUES ${placeholders}
     `;
 
     await pool.query(query, values);
     console.log("Countries imported with sucess");
-
-    await pool.query(`
-      UPDATE countries
-      SET likes = CASE alpha3Code
-        WHEN 'PRT' THEN 950
-        WHEN 'ESP' THEN 870
-        WHEN 'FRA' THEN 1200
-        WHEN 'ITA' THEN 1100
-        WHEN 'JPN' THEN 1050
-        WHEN 'USA' THEN 980
-        ELSE 0
-      END;
-    `);
-    console.log("Manual likes added");
   } catch (error) {
     console.log("Failed to get countries: ", error);
     throw error;
@@ -192,8 +292,7 @@ async function importBackgroundImages(_countriesPlaceholders: any) {
       const countryName = country.name ?? "";
       const countryCapital = country.capital ?? "";
 
-      const searchParamCountry = `${countryName} ${countryCapital} landscape`;
-      // console.log(searchParamCountry);
+      const searchParamCountry = `${countryName} ${countryCapital}`;
 
       const apiUrl = new URL("https://commons.wikimedia.org/w/api.php");
 
