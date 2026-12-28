@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Filters } from '../../../shared/tools/filters/filters';
 import { CountriesService } from '../../countries/countries.service';
 import { CountryCard } from '../../../shared/components/country-card/country-card';
+import { Country } from '../../countries/countries.model';
 
 @Component({
   selector: 'app-popular-countries',
@@ -13,28 +14,42 @@ import { CountryCard } from '../../../shared/components/country-card/country-car
 export class PopularCountries implements OnInit {
   private countriesService = inject(CountriesService);
 
-  countries = this.countriesService.countries;
+  countries = signal<Country[]>([]);
+  status = signal<'loading' | 'success' | 'error'>('loading');
 
   selectedRegion = signal<string | undefined>('All');
-  status = this.countriesService.status;
 
   defaultFilters = {
     limit: 10,
     mostPopular: true,
+    region: this.selectedRegion(),
   };
 
   ngOnInit() {
-    this.countriesService.loadCountries(this.defaultFilters);
+    this.loadPopularCountries();
   }
 
   regionFiltered(region?: string) {
     this.selectedRegion.set(region);
 
-    const filters = {
+    this.loadPopularCountries({
       ...this.defaultFilters,
       region: region === 'All' ? undefined : region,
-    };
+    });
+  }
 
-    this.countriesService.loadCountries(filters);
+  private loadPopularCountries(params = this.defaultFilters) {
+    this.status.set('loading');
+
+    this.countriesService.getCountries(params).subscribe({
+      next: (countries) => {
+        this.countries.set(countries);
+        this.status.set('success');
+      },
+      error: (error) => {
+        console.error('Error loading countries:', error);
+        this.status.set('error');
+      },
+    });
   }
 }
