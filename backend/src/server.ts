@@ -6,9 +6,6 @@ import countriesRoutes from "./modules/countries/countries.routes";
 import countryCardRoutes from "./modules/country-card/country-card.routes";
 import authenticationRoutes from "./modules/authentication/authentication.routes";
 import usersRoutes from "./modules/users/users.routes";
-// import activitiesRoutes from "./modules/activities/activities.routes";
-// import routesRoutes from "./modules/routes/routes.routes";
-// import perfilRoutes from "./modules/perfil/perfil.routes";
 
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -58,12 +55,6 @@ app.use("/api/countries", countriesRoutes);
 app.use("/api/countrycard", countryCardRoutes);
 
 app.use("/users", usersRoutes);
-
-// app.use("/api/activities", activitiesRoutes);
-
-// app.use("/api/routes", routesRoutes);
-
-// app.use("/api/perfil", perfilRoutes);
 
 async function startServer(): Promise<void> {
   try {

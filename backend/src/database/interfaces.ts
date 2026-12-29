@@ -1,9 +1,10 @@
 export interface CountryAPI {
-  name: string;
-  alpha3Code: string;
-  alpha2Code: string;
-  region: string;
-  capital: string;
+  country: string;
+  iso2: string;
+  continent: string;
+  CapitalLabel: string;
+  lat: Number;
+  lon: Number;
 }
 
 export interface imageDataFromAPI {
@@ -31,10 +32,11 @@ export interface imageDataFromAPI {
 export interface Country {
   id: number;
   name: string;
-  alpha3code: string;
   alpha2code: string;
-  region: string;
+  continent: string;
   capital: string;
+  lat: number;
+  lon: number;
   likes: number;
 }
 

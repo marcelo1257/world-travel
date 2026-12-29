@@ -1,0 +1,202 @@
+@use '../routes-create.scss';
+
+.country-selection {
+  position: relative;
+  max-width: 450px;
+}
+
+.country-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid rgba(231, 240, 242, 0.2);
+  border-radius: 8px;
+  background: rgba(21, 59, 80, 0.7);
+
+  input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #e7f0f2;
+  }
+}
+
+.country-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-height: 250px;
+  overflow-y: auto;
+  background: #26343d;
+  border: 1px solid rgba(231, 240, 242, 0.15);
+  border-radius: 8px;
+  z-index: 10;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+
+  .country-option {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    text-align: left;
+    color: #e7f0f2;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(38, 124, 131, 0.35);
+    }
+  }
+}
+
+.countries-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.selected-countries {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.country-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  min-height: 230px;
+  border: 1px solid #dce5e8;
+  border-radius: 14px;
+  background: white;
+  gap: 14px;
+}
+
+.card-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.country-position {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #153b50;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card-header img {
+  width: 42px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.card-country-name h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #153b50;
+  text-align: center;
+}
+
+.country-days {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.country-days button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #267c83;
+  border-radius: 50%;
+  background: white;
+  color: #267c83;
+  cursor: pointer;
+}
+
+.country-days button.active {
+  background: #267c83;
+  color: white;
+}
+
+.card-actions {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.card-actions button {
+  border: none;
+  background: transparent;
+  color: #153b50;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.card-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.country-info-button {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #267c83;
+  border-radius: 8px;
+  background: #f5f8f9;
+  color: #153b50;
+  cursor: pointer;
+}
+
+.country-info-button.active {
+  background: #267c83;
+  color: white;
+  border-color: #267c83;
+  box-shadow: 0 0 0 2px rgba(38, 124, 131, 0.2);
+}
+
+.country-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 1%;
+  padding: 8px;
+  background: rgba(21, 59, 80, 0.55);
+  border: 1px solid rgba(231, 240, 242, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+}
+
+.country-info textarea {
+  width: 100%;
+  min-height: 65px;
+  padding: 10px;
+  border: 1px solid #dce5e8;
+  border-radius: 8px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.country-info span {
+  text-align: left;
+  padding: 10px;
+}
+
+.country-info .price {
+  width: fit-content;
+}

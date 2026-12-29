@@ -9,9 +9,6 @@ import { filters } from './filters.model';
   styleUrl: './filters.scss',
 })
 export class Filters {
-  private CountriesService = inject(CountriesService);
-  countries = this.CountriesService.countries;
-
   filters = input(filters);
 
   selectedRegion = signal<string>('All');

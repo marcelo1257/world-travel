@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Country } from './countries.model';
 
-interface CountriesQueryParams {
+export interface CountriesQueryParams {
   region?: string;
   limit?: number;
   mostPopular: boolean;
