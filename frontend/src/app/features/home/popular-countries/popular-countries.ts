@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Filters } from '../../../shared/tools/filters/filters';
-import { CountriesService } from '../../countries/countries.service';
+import { CountriesQueryParams, CountriesService } from '../../countries/countries.service';
 import { CountryCard } from '../../../shared/components/country-card/country-card';
 import { Country } from '../../countries/countries.model';
 
@@ -19,10 +19,9 @@ export class PopularCountries implements OnInit {
 
   selectedRegion = signal<string | undefined>('All');
 
-  defaultFilters = {
+  private readonly defaultFilters: CountriesQueryParams = {
     limit: 10,
     mostPopular: true,
-    region: this.selectedRegion(),
   };
 
   ngOnInit() {
@@ -30,7 +29,7 @@ export class PopularCountries implements OnInit {
   }
 
   regionFiltered(region?: string) {
-    this.selectedRegion.set(region);
+    this.selectedRegion.set(region ?? 'All');
 
     this.loadPopularCountries({
       ...this.defaultFilters,

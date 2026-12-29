@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CountriesService } from '../../../features/countries/countries.service';
+import { CountriesPageStateService } from '../../tools/page-state/page-state';
 
 @Component({
   selector: 'app-footer',
@@ -8,7 +8,7 @@ import { CountriesService } from '../../../features/countries/countries.service'
   styleUrl: './footer.scss',
 })
 export class Footer {
-  private countriesService = inject(CountriesService);
+  private countriesPageState = inject(CountriesPageStateService);
 
-  allVisibleCountries = this.countriesService.allVisibleCountries;
+  allVisibleCountries = this.countriesPageState.allVisibleCountries;
 }

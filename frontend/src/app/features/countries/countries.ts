@@ -2,16 +2,21 @@ import {
   Component,
   inject,
   OnInit,
+  OnDestroy,
   signal,
   ViewChild,
   ElementRef,
-  OnDestroy,
   computed,
 } from '@angular/core';
+
 import { CountriesService } from './countries.service';
 import { CountryCard } from '../../shared/components/country-card/country-card';
 import { Filters } from '../../shared/tools/filters/filters';
 import { CountryCardService } from '../../shared/components/country-card/country-card.service';
+import { Country } from './countries.model';
+import { CountriesPageStateService } from '../../shared/tools/page-state/page-state';
+
+type LoadingStatus = 'loading' | 'success' | 'error';
 
 @Component({
   selector: 'app-countries',
@@ -23,27 +28,13 @@ export class Countries implements OnInit, OnDestroy {
   private countriesService = inject(CountriesService);
   private countryCardService = inject(CountryCardService);
 
-  countries = this.countriesService.countries;
-  status = this.countriesService.status;
+  private countriesPageState = inject(CountriesPageStateService);
+
+  // Local state
+  countries = signal<Country[]>([]);
+  status = signal<LoadingStatus>('loading');
 
   selectedRegion = signal<string | undefined>('All');
-
-  ngOnInit() {
-    this.countriesService.loadCountries();
-    if (this.countryCardService.backgroundList().size === 0) {
-      this.countryCardService.loadBackgroundsNeeded();
-    }
-  }
-
-  regionFiltered(region?: string) {
-    this.selectedRegion.set(region);
-    this.visibleCount.set(this.pageSize);
-
-    this.countriesService.loadCountries({
-      region: region === 'All' ? undefined : region,
-      mostPopular: false,
-    });
-  }
 
   private readonly pageSize = 12;
 
@@ -51,14 +42,51 @@ export class Countries implements OnInit, OnDestroy {
 
   visibleCountries = computed(() => this.countries().slice(0, this.visibleCount()));
 
+  allVisibleCountries = computed(() => this.visibleCount() >= this.countries().length);
+
   private scrollObserver?: IntersectionObserver;
+
+  ngOnInit() {
+    this.countriesPageState.setAllVisibleCountries(false);
+    this.loadCountries();
+
+    if (this.countryCardService.backgroundList().size === 0) {
+      this.countryCardService.loadBackgroundsNeeded();
+    }
+  }
+
+  private loadCountries(params?: { region?: string; limit?: number; mostPopular: boolean }) {
+    this.countriesPageState.setAllVisibleCountries(false);
+    this.status.set('loading');
+
+    this.countriesService.getCountries(params).subscribe({
+      next: (countries) => {
+        this.countries.set(countries);
+        this.status.set('success');
+      },
+      error: (error) => {
+        console.error('Error loading countries:', error);
+        this.status.set('error');
+      },
+    });
+  }
+
+  regionFiltered(region?: string) {
+    this.countriesPageState.setAllVisibleCountries(false);
+    this.selectedRegion.set(region ?? 'All');
+    this.visibleCount.set(this.pageSize);
+
+    this.loadCountries({
+      region: region === 'All' ? undefined : region,
+      mostPopular: false,
+    });
+  }
 
   @ViewChild('scrollTrigger')
   set scrollTrigger(element: ElementRef<HTMLElement> | undefined) {
-    if (!element) {
-      this.scrollObserver?.disconnect();
-      return;
-    }
+    this.scrollObserver?.disconnect();
+
+    if (!element) return;
 
     this.scrollObserver = new IntersectionObserver(
       (entries) => {
@@ -77,28 +105,15 @@ export class Countries implements OnInit, OnDestroy {
   }
 
   loadMoreCountries() {
-    this.countriesService.allVisibleCountries.set(
-      this.visibleCount() >= this.countriesService.countries().length,
-    );
-    if (this.countriesService.allVisibleCountries()) {
-      return;
-    }
+    if (this.allVisibleCountries()) return;
 
     this.visibleCount.update((count) => Math.min(count + this.pageSize, this.countries().length));
+
+    this.countriesPageState.setAllVisibleCountries(this.visibleCount() >= this.countries().length);
   }
 
   ngOnDestroy() {
-    this.countriesService.allVisibleCountries.set(false);
+    this.countriesPageState.setAllVisibleCountries(false);
     this.scrollObserver?.disconnect();
   }
 }
-// filteredCountries = computed(() => {
-//   const countries = this.countries();
-//   const region = this.selectedRegion();
-
-//   if (region === 'All') {
-//     return countries;
-//   }
-
-//   return countries.filter((country) => country.region === region);
-// });

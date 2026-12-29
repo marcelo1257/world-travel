@@ -1,1 +1,141 @@
-<p>Routes create countries</p>
+<section class="countries-step">
+  <div class="step-heading">
+    <h2>Select your destinations</h2>
+    <p>Choose the countries you want to visit and organize your journey.</p>
+  </div>
+
+  <div class="countries-layout">
+    <div class="country-selection">
+      <label for="country-search">Find a country</label>
+
+      <div class="country-search" #dropdownContainer>
+        <i class="pi pi-search"></i>
+
+        <input
+          id="country-search"
+          type="text"
+          placeholder="Search countries..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+          (focus)="dropdownStatus.set(true)"
+        />
+      </div>
+
+      <!-- Country dropdown -->
+      @if (dropdownStatus()) {
+        <div class="country-dropdown">
+          @for (country of filteredCountries(); track country.id) {
+            <button type="button" class="country-option" (click)="countryAddRoute(country)">
+              {{ country.name }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="selected-countries">
+      @for (country of selectedCountries(); track country.countryRouteUUID) {
+        <div class="country-card">
+          <!-- Posição e bandeira -->
+          <div class="card-header">
+            <span class="country-position">{{ $index + 1 }}</span>
+
+            <img
+              [src]="'https://flagcdn.com/w80/' + country.alpha2code.toLowerCase() + '.png'"
+              [alt]="'Bandeira de ' + country.name"
+            />
+          </div>
+
+          <!-- Nome do país -->
+          <div class="card-country-name">
+            <h3>{{ country.name }}</h3>
+          </div>
+
+          <!-- Dias da rota -->
+          @if (routeNumberOfDays.length > 0) {
+            <p [style.color]="'black'">Days of visit</p>
+            <div class="country-days">
+              @for (day of routeNumberOfDays; track day) {
+                <button
+                  type="button"
+                  (click)="toggleCountryDays(country.countryRouteUUID, day)"
+                  [class.active]="isSelectedDay(country.countryRouteUUID, day)"
+                >
+                  {{ day }}
+                </button>
+              }
+            </div>
+          }
+
+          <!-- Ordenação -->
+          <div class="card-actions">
+            <button type="button" (click)="moveCountry($index, -1)" [disabled]="$index === 0">
+              <i class="pi pi-arrow-left"></i>
+            </button>
+
+            <button
+              type="button"
+              (click)="moveCountry($index, 1)"
+              [disabled]="$index === selectedCountries().length - 1"
+            >
+              <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Informações adicionais -->
+          <button
+            type="button"
+            class="country-info-button"
+            (click)="toggleCountryInfo(country.countryRouteUUID)"
+            [class.active]="countryRouteUUID() === country.countryRouteUUID"
+          >
+            Description & Tips
+            @if (countryRouteUUID() === country.countryRouteUUID) {
+              <i class="pi pi-chevron-up"></i>
+            } @else {
+              <i class="pi pi-chevron-down"></i>
+            }
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+  @if (countryInfoOpen()) {
+    <div class="country-info" [formGroup]="routeCountryInfo()">
+      <h2>
+        {{
+          selectedCountries()[
+            selectedCountries().findIndex(
+              (country) => country.countryRouteUUID === countryRouteUUID()
+            )
+          ].name
+        }}
+      </h2>
+      <span>Description...</span>
+      <textarea
+        formControlName="routeCountryDescription"
+        placeholder="Describe your experience and feelings about this country..."
+        (input)="saveCountryInfo(countryRouteUUID())"
+      ></textarea>
+      <span>Tips...</span>
+      <textarea
+        formControlName="routeCountryTips"
+        placeholder="Tips for other travelers...(Ex: Ways of travel; Payment infos; Stay tips...)"
+        (input)="saveCountryInfo(countryRouteUUID())"
+      ></textarea>
+      <span>Travel...</span>
+      <textarea
+        formControlName="routeCountryTravel"
+        placeholder="How you get here? (Ex: Flight from England; Train from station X to station Y, buy tickets early online...)"
+        (input)="saveCountryInfo(countryRouteUUID())"
+      ></textarea>
+      <span>Travel Price...</span>
+      <textarea
+        class="price"
+        placeholder="Price..."
+        formControlName="routeCountryTravelPrice"
+        (input)="saveCountryInfo(countryRouteUUID())"
+      ></textarea>
+    </div>
+  }
+</section>

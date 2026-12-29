@@ -21,6 +21,7 @@ import { RoutesCreateSaving } from './routes-create-saving/routes-create-saving'
 export class RoutesCreate implements OnDestroy {
   private routesCreateService = inject(RoutesCreateService);
   routeMainInfo = this.routesCreateService.routeMainInfo;
+  routeCountryInfo = this.routesCreateService.routeCountryInfo;
 
   step = this.routesCreateService.step;
 
