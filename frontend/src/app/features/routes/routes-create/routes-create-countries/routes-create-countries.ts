@@ -13,7 +13,6 @@ import { CountriesService } from '../../../countries/countries.service';
 import { Country } from '../../../countries/countries.model';
 import { RoutesCreateService } from '../routes-create.service';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouteCountry } from '../routes-create-saving/routes-create.interface';
 
 @Component({
   selector: 'app-routes-create-countries',
@@ -184,5 +183,13 @@ export class RoutesCreateCountries implements OnInit {
       (country) => country.countryRouteUUID === UUID,
     );
     return this.selectedCountries()[countryIndex].countryDays.includes(day);
+  }
+
+  deleteSelectedCountry(UUID: string) {
+    this.routesCreateService._selectedCountries.set(
+      this.selectedCountries().filter((country) => country.countryRouteUUID !== UUID),
+    );
+    this.countryInfoOpen.set(false);
+    this.countryRouteUUID.set(null);
   }
 }

@@ -44,6 +44,10 @@
               [src]="'https://flagcdn.com/w80/' + country.alpha2code.toLowerCase() + '.png'"
               [alt]="'Bandeira de ' + country.name"
             />
+            <button
+              class="pi pi-times delete"
+              (click)="deleteSelectedCountry(country.countryRouteUUID)"
+            ></button>
           </div>
 
           <!-- Nome do país -->

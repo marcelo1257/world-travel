@@ -97,6 +97,20 @@
   font-weight: 600;
 }
 
+.selected-countries .delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  background: #ff5151ea;
+  color: white;
+
+  &:hover {
+    background: #ff0000;
+  }
+}
+
 .card-header img {
   width: 42px;
   height: 28px;
