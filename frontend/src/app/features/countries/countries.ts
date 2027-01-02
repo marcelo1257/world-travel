@@ -13,7 +13,7 @@ import { CountriesService } from './countries.service';
 import { CountryCard } from '../../shared/components/country-card/country-card';
 import { Filters } from '../../shared/tools/filters/filters';
 import { CountryCardService } from '../../shared/components/country-card/country-card.service';
-import { Country } from './countries.model';
+import { Country } from '../../shared/tools/interfaces/countries.interface';
 import { CountriesPageStateService } from '../../shared/tools/page-state/page-state';
 
 type LoadingStatus = 'loading' | 'success' | 'error';
@@ -30,7 +30,6 @@ export class Countries implements OnInit, OnDestroy {
 
   private countriesPageState = inject(CountriesPageStateService);
 
-  // Local state
   countries = signal<Country[]>([]);
   status = signal<LoadingStatus>('loading');
 

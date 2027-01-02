@@ -1,13 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Country } from './countries.model';
-
-export interface CountriesQueryParams {
-  region?: string;
-  limit?: number;
-  mostPopular: boolean;
-}
+import { CountriesQueryParams, Country } from '../../shared/tools/interfaces/countries.interface';
 
 @Injectable({
   providedIn: 'root',

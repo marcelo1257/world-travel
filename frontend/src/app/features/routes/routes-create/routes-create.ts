@@ -29,6 +29,7 @@ export class RoutesCreate implements OnDestroy {
     if (this.routesCreateService.step() + 1 > 5) {
       return;
     }
+
     this.routesCreateService._step.set(this.routesCreateService.step() + 1);
   }
 

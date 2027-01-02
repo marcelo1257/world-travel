@@ -1,8 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { UsersInfo } from './users.interface';
-import { Observable, tap } from 'rxjs';
+import { UsersInfo } from '../../shared/tools/interfaces/users.interface';
 import { backendResponse } from '../../shared/tools/interfaces/response-interface';
+import { tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

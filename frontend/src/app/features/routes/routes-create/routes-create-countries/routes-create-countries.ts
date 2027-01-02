@@ -10,10 +10,11 @@ import {
   ViewChild,
 } from '@angular/core';
 import { CountriesService } from '../../../countries/countries.service';
-import { Country } from '../../../countries/countries.model';
+import { Country } from '../../../../shared/tools/interfaces/countries.interface';
 import { RoutesCreateService } from '../routes-create.service';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouteCountry } from '../routes-create-saving/routes-create.interface';
+import { thumbnailsContent } from '@primeuix/themes/aura-compat/galleria';
+import { tap } from 'rxjs';
 
 @Component({
   selector: 'app-routes-create-countries',
@@ -29,25 +30,27 @@ export class RoutesCreateCountries implements OnInit {
 
   selectedCountries = this.routesCreateService.selectedCountries;
 
+  routeNumberOfDays = this.routesCreateService.routeNumberOfDays;
+
   countries = signal<Country[]>([]);
   dropdownStatus = signal<boolean>(false);
   searchTerm = signal('');
 
   ngOnInit() {
+    this.routesCreateService.updateRouteDays(
+      Number(this.routesCreateService.routeMainInfo.controls.routeNumberDays.value),
+    );
+
     this.countriesService.getCountries().subscribe({
       next: (countries) => {
         this.countries.set(countries);
       },
+
       error: (error) => {
         console.log('Error loading countries:', error);
       },
     });
   }
-
-  routeNumberOfDays = Array.from(
-    { length: Number(this.routesCreateService.routeMainInfo.value.routeNumberDays!) },
-    (_, index) => index + 1,
-  );
 
   updateDopdownStatus(value?: boolean) {
     if (!value) {
@@ -69,14 +72,12 @@ export class RoutesCreateCountries implements OnInit {
     return this.countries().filter((country) => country.name.toLowerCase().includes(search));
   });
 
-  @ViewChild('dropdownContainer')
-  dropdownContainer!: ElementRef<HTMLElement>;
+  @ViewChild('dropdownContainerCountries')
+  dropdownContainerCountries!: ElementRef<HTMLElement>;
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    const clickedInside = this.dropdownContainer.nativeElement.contains(event.target as Node);
-
-    if (!clickedInside) {
+    if (!this.dropdownContainerCountries.nativeElement.contains(event.target as Node)) {
       this.dropdownStatus.set(false);
     }
   }
@@ -89,7 +90,7 @@ export class RoutesCreateCountries implements OnInit {
         countryRouteUUID: crypto.randomUUID(),
         countryDescription: '',
         countryTips: '',
-        countryOrder: countries.length - 1,
+        countryOrder: countries.length + 1,
         countryDays: [],
         travel: '',
         travelPrice: '',
@@ -105,6 +106,7 @@ export class RoutesCreateCountries implements OnInit {
 
     [newCountries[index], newCountries[newIndex]] = [newCountries[newIndex], newCountries[index]];
 
+    this.routesCreateService.updateCountriesOrder();
     this.countryRouteUUID.set(null);
     this.countryInfoOpen.set(false);
 
@@ -114,15 +116,15 @@ export class RoutesCreateCountries implements OnInit {
   countryInfoOpen = signal<boolean>(false);
   countryRouteUUID = signal<string | null>(null);
 
-  toggleCountryInfo(UUID: string) {
-    if (this.countryRouteUUID() === UUID && this.countryInfoOpen) {
+  toggleCountryInfo(countryRouteUUID: string) {
+    if (this.countryRouteUUID() === countryRouteUUID && this.countryInfoOpen) {
       this.countryRouteUUID.set(null);
       this.countryInfoOpen.set(false);
       return;
     }
 
     const countryIndex = this.selectedCountries().findIndex(
-      (country) => country.countryRouteUUID === UUID,
+      (country) => country.countryRouteUUID === countryRouteUUID,
     );
 
     const country = this.selectedCountries()[countryIndex];
@@ -136,12 +138,12 @@ export class RoutesCreateCountries implements OnInit {
       routeCountryTravelPrice: country.travelPrice ?? '',
     });
 
-    this.countryRouteUUID.set(UUID);
+    this.countryRouteUUID.set(countryRouteUUID);
     this.countryInfoOpen.set(true);
   }
 
-  saveCountryInfo(UUID: string | null) {
-    if (UUID === null) {
+  saveCountryInfo(countryRouteUUID: string | null) {
+    if (countryRouteUUID === null) {
       this.countryRouteUUID.set(null);
       this.countryInfoOpen.set(false);
       return;
@@ -151,7 +153,7 @@ export class RoutesCreateCountries implements OnInit {
 
     this.routesCreateService._selectedCountries.update((countries) =>
       countries.map((country) =>
-        country.countryRouteUUID === UUID
+        country.countryRouteUUID === countryRouteUUID
           ? {
               ...country,
               countryDescription: formValues.routeCountryDescription ?? '',
@@ -172,17 +174,27 @@ export class RoutesCreateCountries implements OnInit {
               ...country,
               countryDays: country.countryDays.includes(day)
                 ? country.countryDays.filter((selectedDay) => selectedDay !== day)
-                : [...country.countryDays, day],
+                : [...country.countryDays, day].sort(),
             }
           : country,
       ),
     );
   }
 
-  isSelectedDay(UUID: string, day: number): boolean {
+  isSelectedDay(countryRouteUUID: string, day: number): boolean {
     const countryIndex = this.selectedCountries().findIndex(
-      (country) => country.countryRouteUUID === UUID,
+      (country) => country.countryRouteUUID === countryRouteUUID,
     );
     return this.selectedCountries()[countryIndex].countryDays.includes(day);
+  }
+
+  deleteSelectedCountry(countryRouteUUID: string) {
+    this.routesCreateService._selectedCountries.set(
+      this.selectedCountries().filter((country) => country.countryRouteUUID !== countryRouteUUID),
+    );
+
+    this.routesCreateService.updateCountriesOrder();
+    this.countryInfoOpen.set(false);
+    this.countryRouteUUID.set(null);
   }
 }

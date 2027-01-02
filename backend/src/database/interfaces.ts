@@ -7,6 +7,34 @@ export interface CountryAPI {
   lon: Number;
 }
 
+export interface CountryInfoAPI {
+  iso2: string;
+  CapitalLabel: string;
+  continent: string;
+  country: string;
+  lat: number;
+  lon: number;
+  population: number;
+  lifeExpectancy: number;
+}
+
+export interface CityAPI {
+  location: {
+    type: string;
+    coordinates: [number, number];
+  };
+  city: string;
+  cityLabel: string;
+  population: number;
+}
+
+export interface CityToInsert {
+  name: string;
+  country_id: number;
+  lat: number;
+  lon: number;
+}
+
 export interface imageDataFromAPI {
   pageid: number;
   title: string;
