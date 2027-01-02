@@ -1,9 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Filters } from '../../../shared/tools/filters/filters';
-import { CountriesQueryParams, CountriesService } from '../../countries/countries.service';
 import { CountryCard } from '../../../shared/components/country-card/country-card';
-import { Country } from '../../countries/countries.model';
+import {
+  CountriesQueryParams,
+  Country,
+} from '../../../shared/tools/interfaces/countries.interface';
+import { CountriesService } from '../../countries/countries.service';
 
 @Component({
   selector: 'app-popular-countries',

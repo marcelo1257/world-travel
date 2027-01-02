@@ -1,10 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-
-interface BackgroundList {
-  country_id: number;
-  image_url: string;
-}
+import { BackgroundList } from '../../tools/interfaces/backgroundList.interface';
 
 type backgroundsLoadingStatus = 'loading' | 'success' | 'error';
 

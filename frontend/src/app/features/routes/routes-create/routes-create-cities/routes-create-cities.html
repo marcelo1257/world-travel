@@ -1,1 +1,167 @@
-<p>Routes create cities</p>
+<div class="layout">
+  <div class="columns">
+    <h3>Countries</h3>
+
+    @for (country of selectedCountries(); track country.countryRouteUUID; let i = $index) {
+      <div
+        class="city-country-card"
+        [class.active]="selectedCountryUUID() === country.countryRouteUUID"
+        (click)="loadCountryCities(country.countryRouteUUID)"
+      >
+        <span class="card-position">{{ i + 1 }}</span>
+
+        <img
+          [src]="'https://flagcdn.com/w80/' + country.alpha2code.toLowerCase() + '.png'"
+          [alt]="'Bandeira de ' + country.name"
+        />
+
+        <span class="country-name">{{ country.name }}</span>
+
+        <button type="button">
+          @if (selectedCountryUUID() === country.countryRouteUUID) {
+            <i class="pi pi-chevron-left"></i>
+          } @else {
+            <i class="pi pi-chevron-right"></i>
+          }
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="columns">
+    <h3>Cities</h3>
+    @if (selectedCountryUUID(); as country) {
+      <div class="city-selection">
+        <div class="search" #dropdownContainerCities>
+          <i class="pi pi-search"></i>
+
+          <input
+            id="city-search"
+            type="text"
+            placeholder="Search cities..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            (focus)="cityDropdownOpen.set(true)"
+          />
+        </div>
+        @if (cityDropdownOpen()) {
+          <div class="city-dropdown-list">
+            @for (city of filteredCities(); track city.id) {
+              <button
+                type="button"
+                class="city-option"
+                (click)="addCity(selectedCountryUUID(), city)"
+              >
+                {{ city.name }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="cards">
+        @for (city of selectedCountryCities(); track city.cityRouteUUID; let i = $index) {
+          <div class="card" [class.active]="selectedCityUUID() === city.cityRouteUUID">
+            <div class="card-header">
+              <span class="card-position">{{ i + 1 }}</span>
+
+              <div class="card-name">
+                <h3>{{ city.name }}</h3>
+              </div>
+
+              <button
+                type="button"
+                class="card-button card-delete-button"
+                (click)="deleteCity(city.countryRouteUUID, city.cityRouteUUID)"
+              >
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
+            @if (routeNumberOfDays().length > 0) {
+              <label [style.color]="'white'">Days of visit</label>
+              <div class="card-days">
+                @for (day of countryNumberOfDays(); track day) {
+                  <button
+                    type="button"
+                    (click)="toggleCityDays(city.cityRouteUUID, day)"
+                    [class.active]="isSelectedDay(city.cityRouteUUID, day)"
+                  >
+                    {{ day }}
+                  </button>
+                }
+              </div>
+            }
+            <div class="card-actions">
+              <button
+                type="button"
+                class="card-button"
+                (click)="updateOrder(city.countryRouteUUID, $index, -1)"
+                [class.disabled]="$index === 0"
+              >
+                <i class="pi pi-arrow-up"></i>
+              </button>
+              <button
+                type="button"
+                class="card-button"
+                (click)="updateOrder(city.countryRouteUUID, $index, 1)"
+                [class.disabled]="$index + 1 >= selectedCountryCities().length"
+              >
+                <i class="pi pi-arrow-down"></i>
+              </button>
+              <button
+                type="button"
+                class="card-button"
+                (click)="toggleCityInfo(city.cityRouteUUID)"
+                [class.active]="selectedCityUUID() === city.cityRouteUUID"
+              >
+                <i class="pi pi-info-circle"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="pi pi-map"></i>
+        <p>Select a country to add cities.</p>
+      </div>
+    }
+  </div>
+
+  <div class="columns">
+    <h3>City info</h3>
+    @if (selectedCountryUUID(); as country) {
+      @if (selectedCityUUID() !== null) {
+        @for (city of selectedCountryCities(); track city.cityRouteUUID; let i = $index) {
+          @if (selectedCityUUID() === city.cityRouteUUID) {
+            <div class="info-panel">
+              <h2>{{ city.name }}</h2>
+
+              <span>Description...</span>
+              <textarea placeholder="Describe your experience in this city..."></textarea>
+
+              <span>Tips...</span>
+              <textarea placeholder="Tips for other travelers..."></textarea>
+
+              <span>Travel...</span>
+              <textarea placeholder="How did you get here?"></textarea>
+
+              <span>Travel Price...</span>
+              <textarea class="price" placeholder="Price..."></textarea>
+            </div>
+          }
+        }
+      } @else {
+        <div class="empty-state">
+          <i class="pi pi-info-circle"></i>
+          <p>Select a city to add information.</p>
+        </div>
+      }
+    } @else {
+      <div class="empty-state">
+        <i class="pi pi-info-circle"></i>
+        <p>Select a country first.</p>
+      </div>
+    }
+  </div>
+</div>

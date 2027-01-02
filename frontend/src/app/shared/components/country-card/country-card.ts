@@ -7,7 +7,7 @@ import {
   OnDestroy,
   ViewChild,
 } from '@angular/core';
-import { Country } from '../../../features/countries/countries.model';
+import { Country } from '../../tools/interfaces/countries.interface';
 import { CountryCardService } from './country-card.service';
 import { NgTemplateOutlet } from '@angular/common';
 

@@ -8,3 +8,9 @@ export interface Country {
   lon: number;
   likes: number;
 }
+
+export interface CountriesQueryParams {
+  region?: string;
+  limit?: number;
+  mostPopular: boolean;
+}

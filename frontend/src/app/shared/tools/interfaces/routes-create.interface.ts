@@ -1,4 +1,5 @@
-import { Country } from '../../../countries/countries.model';
+import { City } from './city.interface';
+import { Country } from './countries.interface';
 
 export interface RouteCreate {
   route: {
@@ -21,14 +22,15 @@ export interface RouteCountry extends Country {
   cities: RouteCity[];
 }
 
-export interface RouteCity {
-  cityId: number;
-  cityName: string;
+export interface RouteCity extends City {
+  cityRouteUUID: string;
+  countryRouteUUID: string;
   cityDescription: string;
   cityTips: string;
   cityOrder: number;
+  travel: string;
+  travelPrice: string;
   cityDays: number[];
-
   activities: RouteActivity[];
 }
 

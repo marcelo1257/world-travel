@@ -13,8 +13,6 @@
   color: #e7f0f2;
 }
 
-// HEADER
-
 .create-route-header {
   margin-bottom: 45px;
 
@@ -43,8 +41,6 @@
     }
   }
 }
-
-// STEPS NAVIGATION
 
 .steps-navigation {
   display: flex;
@@ -137,8 +133,6 @@
   }
 }
 
-// STEP CONTENT
-
 .step-content {
   padding: 35px;
   background: rgba(21, 59, 80, 0.55);
@@ -164,8 +158,6 @@
     line-height: 1.6;
   }
 }
-
-// FORM
 
 .route-form {
   display: flex;
@@ -218,8 +210,6 @@
     min-height: 120px;
   }
 }
-
-// ACTIONS
 
 .step-actions {
   display: flex;
@@ -293,7 +283,221 @@
   }
 }
 
-// RESPONSIVE
+.layout {
+  display: grid;
+  grid-template-columns: 25% 25% minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  column-gap: 20px;
+  align-items: start;
+  min-height: 76px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: 100%;
+  box-sizing: border-box;
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-height: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid #dce5e8;
+    border-radius: 14px;
+    background: rgba(21, 59, 80, 0.7);
+    gap: 14px;
+    flex-shrink: 0;
+
+    &.active {
+      background: rgba(38, 124, 131, 0.8);
+      border-color: #57c2c2;
+    }
+    .card-actions {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+    }
+    .card-position {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #267c83;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      img {
+        width: 42px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+    }
+
+    .card-name h3 {
+      margin: 0;
+      font-size: 17px;
+      color: white;
+      text-align: center;
+    }
+
+    .card-days {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      button {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #267c83;
+        border-radius: 50%;
+        background: white;
+        color: #267c83;
+        cursor: pointer;
+
+        &.active {
+          background: #267c83;
+          color: white;
+        }
+      }
+    }
+
+    .card-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      background: #267c83;
+
+      &:hover {
+        background: #329ba1;
+      }
+
+      &.active {
+        color: white;
+        border-color: #267c83;
+        box-shadow: 0 0 0 2px rgba(38, 124, 131, 0.2);
+      }
+
+      &.disabled {
+        background: #26343d;
+      }
+
+      &.card-delete-button {
+        background: #ff5151ea;
+
+        &:hover {
+          background: #ff0000;
+        }
+      }
+    }
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid rgba(231, 240, 242, 0.2);
+  border-radius: 8px;
+  background: rgba(21, 59, 80, 0.7);
+
+  input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #e7f0f2;
+  }
+}
+
+.info-panel {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(21, 59, 80, 0.95);
+  border: 1px solid rgba(231, 240, 242, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+
+  textarea {
+    width: 100%;
+    min-height: 65px;
+    padding: 10px;
+    border: 1px solid #dce5e8;
+    border-radius: 8px;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+
+  span {
+    text-align: left;
+    padding: 10px;
+  }
+
+  .price {
+    width: fit-content;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 14px;
+  min-height: 180px;
+  padding: 20px;
+  border: 1px dashed rgba(231, 240, 242, 0.25);
+  border-radius: 12px;
+  color: rgba(231, 240, 242, 0.65);
+  text-align: center;
+
+  i {
+    font-size: 28px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
 
 @media (max-width: 768px) {
   .create-route-container {
